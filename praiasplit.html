@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>PraiaSplit — Controle da viagem</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#293950;--text:#eef4ff;--muted:#9aabc3;--green:#45d39a;--red:#ff8585;--blue:#7cb7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b2d 0,#0b1220 380px);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:720px;margin:auto;padding:22px 15px 50px}.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-size:25px;font-weight:850;letter-spacing:-.8px}.brand span{color:var(--green)}.tag{font-size:11px;color:var(--green);border:1px solid #2d765d;padding:5px 9px;border-radius:30px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.stat,.card{background:rgba(19,30,48,.96);border:1px solid var(--line);border-radius:17px;padding:15px}.stat strong{display:block;font-size:23px;margin-top:3px}.stat small{color:var(--muted)}
+section{margin:14px 0}.field{margin:12px 0}.field label,.label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,button,textarea{font:inherit}input,select{width:100%;background:#0c1727;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);outline:none}input:focus,select:focus{border-color:var(--blue)}
+button{border:0;border-radius:11px;padding:12px 14px;font-weight:700;cursor:pointer;background:var(--green);color:#062016}button.secondary{background:#25364f;color:var(--text);border:1px solid var(--line)}button.danger{background:#44242b;color:#ffc3c3}button:disabled{opacity:.4;cursor:not-allowed}.full{width:100%}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap}.people{display:grid;grid-template-columns:1fr 1fr;gap:8px}.person{display:flex;align-items:center;gap:9px;background:#0c1727;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:14px}.person input{width:18px;height:18px;accent-color:var(--green)}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}.extra,.purchase,.transfer{background:#0d1929;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}.extra{display:flex;justify-content:space-between;align-items:center;gap:8px}.extra button{padding:7px 10px}.purchase-head{display:flex;justify-content:space-between;gap:8px}.amount{font-weight:800}.positive{color:var(--green)}.negative{color:var(--red)}.notice{color:#ffd68b;font-size:13px;margin-top:8px}.summary{white-space:pre-wrap;background:#081321;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:13px;line-height:1.55;overflow-wrap:anywhere;max-height:440px;overflow:auto}
+.hidden{display:none!important}.pill{font-size:12px;color:var(--muted)}.empty{color:var(--muted);text-align:center;padding:18px 8px}.small{font-size:12px}.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+@media(min-width:600px){main{padding-top:30px}.people{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div><div class="brand">🏖️ Praia<span>Split</span></div><div class="muted">Controle de gastos da viagem</div></div><div class="tag">SALVO NESTE APARELHO</div></header>
+<div class="stats">
+ <div class="stat"><small>Compras registradas</small><strong id="count">0</strong></div>
+ <div class="stat"><small>Total da viagem</small><strong id="grandTotal">R$ 0,00</strong></div>
+</div>
+
+<section class="card">
+<h2>＋ Registrar compra</h2>
+<div class="field"><label for="total">Valor total da compra (R$)</label><input id="total" inputmode="decimal" placeholder="Ex.: 200,00"></div>
+<div class="field"><label for="payer">Quem pagou a compra?</label><select id="payer"></select></div>
+<hr>
+<div class="row"><h3>Quem vai dividir?</h3><span class="pill" id="selectedCount">8 selecionados</span></div>
+<div class="actions" style="margin:8px 0 10px"><button class="secondary small" id="all">Todos</button><button class="secondary small" id="none">Limpar</button></div>
+<div class="people" id="participants"></div>
+<hr>
+<h3>Extras individuais</h3>
+<p class="muted">Informe o valor extra e quem ficou responsável. O valor será retirado da divisão coletiva.</p>
+<div class="field"><label for="extraValue">Valor do extra (R$)</label><input id="extraValue" inputmode="decimal" placeholder="Ex.: 15,00"></div>
+<div class="field"><label for="extraPerson">Quem é responsável?</label><select id="extraPerson"></select></div>
+<button class="secondary full" id="addExtra">＋ Adicionar extra</button>
+<div id="extrasList"></div>
+<p class="notice" id="error" role="alert"></p>
+<button class="full" id="addPurchase" style="margin-top:12px">✓ Confirmar e registrar compra</button>
+</section>
+
+<section class="card">
+<div class="row"><h2>Histórico de compras</h2><span class="pill" id="purchaseCount">0 registros</span></div>
+<div id="purchases"><div class="empty">Nenhuma compra registrada ainda.</div></div>
+</section>
+
+<section class="card">
+<h2>Acerto final</h2>
+<p class="muted">Calcule quem deve pagar quem considerando todas as compras registradas.</p>
+<button class="full" id="calculate">Calcular acerto final</button>
+<div id="result" class="hidden" style="margin-top:15px">
+ <div class="row"><span class="muted">Total registrado</span><strong id="resultTotal" class="positive"></strong></div>
+ <hr><h3>Saldo de cada participante</h3><div id="balances"></div>
+ <hr><h3>Transferências sugeridas</h3><div id="transfers"></div>
+ <button class="full" id="copyReport" style="margin-top:14px">Copiar relatório completo</button>
+ <button class="secondary full" id="downloadReport" style="margin-top:8px">Baixar relatório .txt</button>
+ <div class="field"><label for="reportText">Relatório completo — selecione e copie se preferir</label><textarea id="reportText" class="summary" rows="12" readonly></textarea></div>
+</div>
+</section>
+<section class="card">
+<h2>Backup dos dados</h2>
+<p class="muted">Os dados ficam salvos neste navegador/aparelho. Faça backup para não perder as compras.</p>
+<div class="actions"><button class="secondary" id="backup">Exportar backup</button><label class="secondary" style="padding:12px 14px;border-radius:11px;font-weight:700;cursor:pointer">Importar backup<input id="restore" type="file" accept=".json,application/json" hidden></label></div>
+<button class="danger full" id="clear" style="margin-top:10px">Apagar todas as compras</button>
+</section>
+<div class="footer">PraiaSplit · Valores em reais · Dados armazenados localmente no navegador</div>
+</main>
+<script>
+const NAMES=["Matheus","João Pedro","Raul","Andressa","Vincius","Davi","Rubia","Miguel"];
+const KEY="praiasplit-v1";
+let purchases=[],extras=[],selected=[...NAMES];
+const $=id=>document.getElementById(id);
+const money=c=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(c/100);
+function cents(s){let v=String(s).trim().replace(/\s/g,"").replace(/\./g,"").replace(",",".");if(!v)return NaN;let n=Number(v);return Number.isFinite(n)?Math.round(n*100):NaN}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(purchases))}catch(e){alert("Não foi possível salvar neste navegador. Exporte um backup.");}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(v))purchases=v.filter(p=>p&&Number.isInteger(p.value)&&Array.isArray(p.shared)&&Array.isArray(p.extras))}catch(e){purchases=[]}}
+function fillSelect(id){$(id).innerHTML=NAMES.map(n=>`<option>${escapeHtml(n)}</option>`).join("")}
+function renderPeople(){$("participants").innerHTML=NAMES.map(n=>`<label class="person"><input type="checkbox" value="${escapeHtml(n)}" ${selected.includes(n)?"checked":""}>${escapeHtml(n)}</label>`).join("");$("participants").querySelectorAll("input").forEach(x=>x.addEventListener("change",()=>{selected=x.checked?[...selected,x.value]:selected.filter(n=>n!==x.value);$("selectedCount").textContent=selected.length+" selecionados"}));$("selectedCount").textContent=selected.length+" selecionados"}
+function renderExtras(){$("extrasList").innerHTML=extras.map((e,i)=>`<div class="extra"><span><b>${escapeHtml(e.person)}</b><br><span class="muted">Extra individual · ${money(e.value)}</span></span><button class="danger" data-remove="${i}" aria-label="Remover extra">×</button></div>`).join("");$("extrasList").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{extras.splice(+b.dataset.remove,1);renderExtras()}))}
+function renderPurchases(){$("count").textContent=purchases.length;$("purchaseCount").textContent=purchases.length+" registros";$("grandTotal").textContent=money(purchases.reduce((s,p)=>s+p.value,0));$("purchases").innerHTML=purchases.length?purchases.map((p,i)=>`<div class="purchase"><div class="purchase-head"><b>Compra #${i+1}</b><span class="amount">${money(p.value)}</span></div><div class="muted">Pago por ${escapeHtml(p.payer)} · Dividido entre ${p.shared.length}: ${p.shared.map(escapeHtml).join(", ")}</div>${p.extras.map(e=>`<div class="muted">Extra de ${escapeHtml(e.person)}: ${money(e.value)}</div>`).join("")}<button class="danger small" data-delete="${i}" style="margin-top:9px">Excluir compra</button></div>`).join(""):'<div class="empty">Nenhuma compra registrada ainda.</div>';$("purchases").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Excluir esta compra?")){purchases.splice(+b.dataset.delete,1);save();renderPurchases();$("result").classList.add("hidden")}}))}
+function compute(){const paid=Object.fromEntries(NAMES.map(n=>[n,0])),owed=Object.fromEntries(NAMES.map(n=>[n,0]));let total=0;
+ for(const p of purchases){total+=p.value;paid[p.payer]+=p.value;const ex=p.extras.reduce((s,e)=>s+e.value,0),base=p.value-ex;if(base<0)throw Error("Há extras maiores que o total de uma compra.");const q=Math.floor(base/p.shared.length),r=base%p.shared.length;p.shared.forEach((n,i)=>owed[n]+=q+(i<r?1:0));p.extras.forEach(e=>owed[e.person]+=e.value)}
+ const balances=NAMES.map(name=>({name,net:paid[name]-owed[name]}));let ds=balances.filter(x=>x.net<0).map(x=>({name:x.name,left:-x.net})),cs=balances.filter(x=>x.net>0).map(x=>({name:x.name,left:x.net})),transfers=[];let i=0,j=0;
+ while(i<ds.length&&j<cs.length){let v=Math.min(ds[i].left,cs[j].left);if(v){transfers.push({from:ds[i].name,to:cs[j].name,value:v});ds[i].left-=v;cs[j].left-=v}if(ds[i].left===0)i++;if(cs[j].left===0)j++}
+ return {paid,owed,total,balances,transfers}}
+function makeReport(c){let lines=["PRAIASPLIT — RESUMO DA VIAGEM","",`TOTAL GERAL: ${money(c.total)}`,"", "PARTICIPANTES: "+NAMES.join(", "),"","HISTÓRICO DE COMPRAS:"];purchases.forEach((p,i)=>{lines.push("",`Compra ${i+1}: ${money(p.value)}`,`Pago por: ${p.payer}`,`Dividido entre (${p.shared.length}): ${p.shared.join(", ")}`);if(p.extras.length){lines.push("Extras individuais:");p.extras.forEach(e=>lines.push(`- ${e.person}: ${money(e.value)}`))}});lines.push("","SALDO DE CADA PARTICIPANTE:");c.balances.forEach(b=>lines.push(`${b.name}: ${b.net>0?"tem a receber "+money(b.net):b.net<0?"deve pagar "+money(-b.net):"quitado"}`));lines.push("","TRANSFERÊNCIAS SUGERIDAS:");if(!c.transfers.length)lines.push("Tudo quitado.");else c.transfers.forEach(t=>lines.push(`${t.from} paga ${t.to}: ${money(t.value)}`));lines.push("","Observação: este resumo considera apenas as compras registradas e ainda não desconta pagamentos já feitos entre amigos.");return lines.join("\n")}
+function showResult(){if(!purchases.length){alert("Registre pelo menos uma compra primeiro.");return}let c;try{c=compute()}catch(e){alert(e.message);return}$("result").classList.remove("hidden");$("resultTotal").textContent=money(c.total);$("balances").innerHTML=c.balances.map(b=>`<div class="row" style="padding:6px 0"><span>${escapeHtml(b.name)}</span><b class="${b.net>0?"positive":b.net<0?"negative":""}">${b.net>0?"+ ":b.net<0?"− ":""}${money(Math.abs(b.net))}${b.net>0?" a receber":b.net<0?" a pagar":" · quitado"}</b></div>`).join("");$("transfers").innerHTML=c.transfers.length?c.transfers.map(t=>`<div class="transfer row"><span><b>${escapeHtml(t.from)}</b><br><span class="muted">paga para ${escapeHtml(t.to)}</span></span><b>${money(t.value)}</b></div>`).join(""):'<p class="positive">Tudo quitado!</p>';$("reportText").value=makeReport(c);$("result").scrollIntoView({behavior:"smooth",block:"start"})}
+fillSelect("payer");fillSelect("extraPerson");load();renderPeople();renderExtras();renderPurchases();
+$("all").onclick=()=>{selected=[...NAMES];renderPeople()};$("none").onclick=()=>{selected=[];renderPeople()};
+$("addExtra").onclick=()=>{let v=cents($("extraValue").value);if(!Number.isInteger(v)||v<=0){$("error").textContent="Informe um valor válido para o extra.";return}let total=cents($("total").value);if(Number.isInteger(total)&&extras.reduce((s,e)=>s+e.value,0)+v>total){$("error").textContent="Os extras não podem ultrapassar o total da compra.";return}extras.push({value:v,person:$("extraPerson").value});$("extraValue").value="";$("error").textContent="";renderExtras()};
+$("addPurchase").onclick=()=>{let value=cents($("total").value),ex=extras.reduce((s,e)=>s+e.value,0);if(!Number.isInteger(value)||value<=0){$("error").textContent="Informe um valor total válido.";return}if(!selected.length){$("error").textContent="Selecione ao menos uma pessoa para dividir.";return}if(ex>value){$("error").textContent="Os extras ultrapassam o valor total.";return}purchases.push({value,payer:$("payer").value,shared:[...selected],extras:extras.map(e=>({...e}))});save();$("total").value="";extras=[];selected=[...NAMES];$("error").textContent="";renderExtras();renderPeople();renderPurchases();$("result").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+$("calculate").onclick=showResult;
+$("copyReport").onclick=async()=>{let t=$("reportText").value;try{await navigator.clipboard.writeText(t);alert("Relatório copiado! Cole no Notas.")}catch(e){$("reportText").focus();$("reportText").select();alert("Selecione o texto e use Copiar.")}};
+$("downloadReport").onclick=()=>{let blob=new Blob([$("reportText").value],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="PraiaSplit-resumo.txt";a.click();URL.revokeObjectURL(a.href)};
+$("backup").onclick=()=>{let blob=new Blob([JSON.stringify({app:"PraiaSplit",version:1,purchases},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="PraiaSplit-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("restore").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.purchases))throw Error();purchases=data.purchases;save();renderPurchases();$("result").classList.add("hidden");alert("Backup importado!")}catch(err){alert("Arquivo de backup inválido.")}e.target.value=""};
+$("clear").onclick=()=>{if(confirm("Tem certeza que deseja apagar todas as compras? Faça backup antes, se precisar.")){purchases=[];save();renderPurchases();$("result").classList.add("hidden")}};
+</script>
+</body></html>
